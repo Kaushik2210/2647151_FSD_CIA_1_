@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gateways 2026 – Smart College Event Manager</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans:  ['Inter','Arial','sans-serif'],
+            serif: ['"Playfair Display"','Georgia','serif'],
+          },
+          colors: {
+            brand: {
+              50:  '#eaf2ee',
+              100: '#d5e5db',
+              200: '#abc9b7',
+              400: '#57916f',
+              500: '#2f4a40',
+              600: '#263d35',
+              700: '#1a2e26',
+              800: '#13221c',
+            },
+            accent: { DEFAULT:'#4caf82', dark:'#39956b' },
+            warm:   { DEFAULT:'#e6b84a', dark:'#c9960c' },
+          },
+          boxShadow: {
+            glass: '0 8px 32px 0 rgba(31,38,135,0.10)',
+            card:  '0 2px 12px rgba(0,0,0,0.07), 0 6px 24px rgba(0,0,0,0.05)',
+            'card-hover': '0 8px 30px rgba(0,0,0,0.13)',
+          },
+        }
+      }
+    }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { -webkit-font-smoothing: antialiased; transition: background-color 0.3s ease, color 0.25s ease; }
+
+    .glass {
+      background: rgba(255,255,255,0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.55);
+    }
+    .dark .glass { background: rgba(26,46,38,0.65); border-color: rgba(255,255,255,0.10); }
+
+    .glass-hero {
+      background: rgba(255,255,255,0.10);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+    .glass-dark {
+      background: rgba(10,20,14,0.45);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .page { display: block; scroll-margin-top: 96px; }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-enter { animation: cardIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .card-enter:nth-child(1) { animation-delay: 0.04s }
+    .card-enter:nth-child(2) { animation-delay: 0.09s }
+    .card-enter:nth-child(3) { animation-delay: 0.14s }
+    .card-enter:nth-child(4) { animation-delay: 0.19s }
+    .card-enter:nth-child(5) { animation-delay: 0.24s }
+    .card-enter:nth-child(6) { animation-delay: 0.29s }
+
+    .nav-btn { transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.15s ease; }
+    .nav-btn:active { transform: scale(0.95); }
+    .nav-btn.active { background: #2f4a40; color: #fff; border-color: #2f4a40; }
+    .dark .nav-btn.active { background: #4caf82; border-color: #4caf82; color: #fff; }
+
+    .count-num { font-variant-numeric: tabular-nums; }
+
+    @keyframes growBar { from { width: 0 } }
+    .match-bar { animation: growBar 0.9s cubic-bezier(.22,1,.36,1) forwards; }
+
+    #toast {
+      transition: transform 0.32s cubic-bezier(.22,1,.36,1), opacity 0.25s ease;
+      transform: translateX(-50%) translateY(-90px);
+      opacity: 0; pointer-events: none;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    .card-lift { transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease; }
+    .card-lift:hover { transform: translateY(-5px) scale(1.01); box-shadow: 0 16px 40px rgba(0,0,0,0.13); }
+    .card-lift:active { transform: translateY(-2px) scale(0.99); }
+
+    button { transition: transform 0.14s ease, opacity 0.14s ease; }
+    button:active:not(:disabled) { transform: scale(0.96); }
+
+    @keyframes resultIn {
+      from { opacity:0; transform: translateX(-14px); }
+      to   { opacity:1; transform: translateX(0); }
+    }
+    .result-enter { animation: resultIn 0.4s cubic-bezier(0.22,1,0.36,1) both; }
+
+    .how-card { transition: transform 0.28s cubic-bezier(0.22,1,0.36,1); }
+
+    @keyframes ringPulse { 0%{box-shadow:0 0 0 0 rgba(76,175,130,0.4)} 100%{box-shadow:0 0 0 6px rgba(76,175,130,0)} }
+    .form-input:focus { animation: ringPulse 0.6s ease forwards; outline: none; border-color: #4caf82; box-shadow: 0 0 0 3px rgba(76,175,130,0.15); }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    #mobile-nav.open-anim { animation: slideDown 0.28s cubic-bezier(0.22,1,0.36,1) both; }
+
+    progress.capacity-meter {
+      width: 100%; height: 0.6rem; border: 0;
+      border-radius: 9999px; overflow: hidden;
+      background: #e5e7eb; accent-color: #4caf82;
+    }
+    progress.capacity-meter::-webkit-progress-bar { background: transparent; }
+    progress.capacity-meter::-webkit-progress-value { border-radius: 9999px; }
+    progress.capacity-meter::-moz-progress-bar { border-radius: 9999px; }
+    .dark progress.capacity-meter { background: #1f3329; }
+
+    html { scroll-behavior: smooth; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #4caf82; border-radius: 3px; }
+
+    dialog { border: none; padding: 0; background: transparent; }
+    dialog::backdrop { background: rgba(10,20,14,0.60); backdrop-filter: blur(5px); }
+    @keyframes modalIn {
+      from { opacity:0; transform:translate(-50%,-48%) scale(0.96); }
+      to   { opacity:1; transform:translate(-50%,-50%) scale(1); }
+    }
+    dialog[open] { animation: modalIn 0.22s ease; }
+
+    .ham {
+      background: #f3f4f6; border: 1.5px solid #d1d5db !important;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .dark .ham { background: #1e3328; border-color: #3d5e52 !important; }
+    .ham:hover { background: #e5e7eb; }
+    .dark .ham:hover { background: #263d35; }
+    .ham span {
+      display: block; width: 18px; height: 2.5px;
+      background: #1f2937; border-radius: 2px;
+      transition: transform 0.26s cubic-bezier(0.22,1,0.36,1), opacity 0.2s ease, background 0.2s ease;
+    }
+    .dark .ham span { background: #f9fafb; }
+    .ham.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .ham.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .ham.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .form-input {
+      width: 100%; padding: 10px 14px;
+      border: 1.5px solid #d1d5db; border-radius: 8px;
+      background: #fff; color: #111;
+      font-size: 14px; font-family: inherit;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .dark .form-input { background: #1e2d26; color: #e5e7eb; border-color: #3d5e52; }
+    .form-input:focus { outline: none; border-color: #4caf82; box-shadow: 0 0 0 3px rgba(76,175,130,0.15); }
+    .form-input.err { border-color: #dc3545; box-shadow: 0 0 0 3px rgba(220,53,69,0.12); }
+    .form-input.ok  { border-color: #4caf82; }
+    .field-err { font-size: 12px; color: #dc3545; font-weight: 500; min-height: 16px; display: block; margin-top: 3px; }
+    .dark select.form-input option { background: #1e2d26; }
+
+    details summary::-webkit-details-marker { display: none; }
+    details[open] summary .acc-icon { transform: rotate(45deg); }
+    .acc-icon { transition: transform 0.2s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+
+    .tag-tech     { background: #dbeafe; color: #1d4ed8; }
+    .tag-sports   { background: #fce7f3; color: #9d174d; }
+    .tag-cultural { background: #fef3c7; color: #92400e; }
+    .dark .tag-tech     { background: #1e3a5f; color: #93c5fd; }
+    .dark .tag-sports   { background: #4a1835; color: #f9a8d4; }
+    .dark .tag-cultural { background: #3d2a00; color: #fcd34d; }
+
+    .tag-competition { background: #dcfce7; color: #166534; }
+    .tag-workshop    { background: #ede9fe; color: #6d28d9; }
+    .tag-seminar     { background: #e0f2fe; color: #0369a1; }
+    .tag-networking  { background: #fff7ed; color: #c2410c; }
+    .dark .tag-competition { background: #14532d; color: #86efac; }
+    .dark .tag-workshop    { background: #2e1065; color: #c4b5fd; }
+    .dark .tag-seminar     { background: #0c4a6e; color: #7dd3fc; }
+    .dark .tag-networking  { background: #431407; color: #fdba74; }
+
+    .dot-pattern {
+      background-image: radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    @keyframes gradientDrift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .hero-gradient {
+      background: linear-gradient(-45deg, #1a2e26, #2f4a40, #3d5e52, #22352b, #1a2e26);
+      background-size: 400% 400%;
+      animation: gradientDrift 18s ease infinite;
+    }
+
+    #nav-backdrop { transition: opacity 0.25s ease; opacity: 0; }
+    #nav-backdrop.visible { opacity: 1; }
+
+    @keyframes orbFloat {
+      0%,100% { transform: translate(0,0) scale(1);   opacity:0.6; }
+      33%      { transform: translate(-18px,24px) scale(1.06); opacity:0.8; }
+      66%      { transform: translate(14px,-10px) scale(0.95); opacity:0.5; }
+    }
+    .hero-orb {
+      position: absolute; border-radius: 50%; pointer-events: none;
+      animation: orbFloat 12s ease-in-out infinite;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50 dark:bg-brand-800 text-gray-900 dark:text-gray-100 font-sans min-h-screen flex flex-col">
+
+  <div id="toast" role="alert" aria-live="polite"
+       class="fixed top-5 left-1/2 z-[9999] px-5 py-3 rounded-full text-sm font-semibold shadow-lg whitespace-nowrap max-w-[90vw] text-center">
+  </div>
+
+  <div id="nav-backdrop" class="hidden fixed inset-0 bg-black/30 z-40 md:hidden" onclick="toggleMobileNav()"></div>
+
+  <header id="site-header"
+          class="sticky top-0 z-50 bg-white/90 dark:bg-brand-700/90 backdrop-blur-md border-b border-gray-200 dark:border-brand-600 transition-shadow">
+    <div class="w-[90%] max-w-6xl mx-auto">
+      <nav class="flex items-center justify-between gap-3 py-3 relative">
+
+        <a href="#page-home" class="flex items-center gap-2 flex-shrink-0 group focus:outline-none">
+          <span class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm font-black" style="background:#2f4a40">G</span>
+          <span class="font-black text-lg tracking-tight text-brand-500 dark:text-accent">Gateways <span class="text-accent dark:text-warm font-extrabold">-26</span></span>
+        </a>
+
+        <div id="nav-pills" class="hidden md:flex items-center gap-1 flex-wrap">
+          <a class="nav-btn inline-flex items-center px-4 py-1.5 rounded-full border border-transparent text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-brand-50 dark:hover:bg-brand-600 hover:text-brand-500 dark:hover:text-white" href="#page-home">Home</a>
+          <a class="nav-btn inline-flex items-center px-4 py-1.5 rounded-full border border-transparent text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-brand-50 dark:hover:bg-brand-600 hover:text-brand-500 dark:hover:text-white" href="#page-discover">Discover</a>
+          <a class="nav-btn inline-flex items-center px-4 py-1.5 rounded-full border border-transparent text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-brand-50 dark:hover:bg-brand-600 hover:text-brand-500 dark:hover:text-white" href="#page-matchmaker">Matchmaker</a>
+          <a class="nav-btn inline-flex items-center px-4 py-1.5 rounded-full border border-transparent text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-brand-50 dark:hover:bg-brand-600 hover:text-brand-500 dark:hover:text-white" href="#page-register">Register</a>
+          <a class="nav-btn inline-flex items-center px-4 py-1.5 rounded-full border border-transparent text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-brand-50 dark:hover:bg-brand-600 hover:text-brand-500 dark:hover:text-white" href="#page-favorites">
+            Favorites <span id="fav-badge" class="hidden ml-1 bg-warm text-brand-800 text-[10px] font-bold px-1.5 py-0.5 rounded-full"></span>
+          </a>
+        </div>
+
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark/light mode"
+                  class="w-9 h-9 rounded-lg border border-gray-200 dark:border-brand-600 flex items-center justify-center hover:bg-brand-50 dark:hover:bg-brand-600 transition-colors text-gray-600 dark:text-gray-300">
+            <span id="theme-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </span>
+          </button>
+          <button id="hamburger" onclick="toggleMobileNav()" aria-label="Toggle menu"
+                  class="ham md:hidden w-9 h-9 rounded-lg flex flex-col items-center justify-center gap-[5px] p-2">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+
+        <div id="mobile-nav"
+             class="hidden md:hidden absolute top-full left-0 right-0 bg-white/98 dark:bg-brand-700/98 backdrop-blur-md border-b border-gray-200 dark:border-brand-600 shadow-lg z-50 py-3 px-4 flex-col gap-1">
+          <a class="nav-btn flex items-center text-left px-4 py-2.5 rounded-lg border border-transparent text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-brand-600 w-full" href="#page-home" onclick="toggleMobileNav()">Home</a>
+          <a class="nav-btn flex items-center text-left px-4 py-2.5 rounded-lg border border-transparent text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-brand-600 w-full" href="#page-discover" onclick="toggleMobileNav()">Discover</a>
+          <a class="nav-btn flex items-center text-left px-4 py-2.5 rounded-lg border border-transparent text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-brand-600 w-full" href="#page-matchmaker" onclick="toggleMobileNav()">Matchmaker</a>
+          <a class="nav-btn flex items-center text-left px-4 py-2.5 rounded-lg border border-transparent text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-brand-600 w-full" href="#page-register" onclick="toggleMobileNav()">Register</a>
+          <a class="nav-btn flex items-center text-left px-4 py-2.5 rounded-lg border border-transparent text-sm font-medium text-gray-600 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-brand-600 w-full" href="#page-favorites" onclick="toggleMobileNav()">Favorites</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1">
+
+    <!-- HOME -->
+    <section id="page-home" class="page">
+
+      <div class="relative overflow-hidden dot-pattern hero-gradient">
+        <div class="hero-orb" style="width:340px;height:340px;top:-80px;right:-100px;background:radial-gradient(circle,rgba(76,175,130,0.18) 0%,transparent 70%);"></div>
+        <div class="hero-orb" style="width:220px;height:220px;bottom:-30px;left:-60px;background:radial-gradient(circle,rgba(230,184,74,0.13) 0%,transparent 70%);animation-delay:4s;animation-duration:15s;"></div>
+
+        <div class="w-[90%] max-w-6xl mx-auto py-20 md:py-28">
+          <div class="flex flex-col items-center text-center gap-5 relative z-10">
+
+            <span class="glass-hero inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest text-white/90">
+              <span class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse"></span>
+              <span id="hero-badge-text">Christ University · CS Fest 2026</span>
+            </span>
+
+            <h1 class="font-serif text-5xl md:text-6xl lg:text-7xl font-black text-white leading-[1.05] tracking-tight max-w-3xl">
+              Gateways <span style="color:#e6b84a">2026</span>
+            </h1>
+            <p class="text-white/75 text-base md:text-lg max-w-xl leading-relaxed">
+              Christ University's premier tech festival. Discover, match, and register for events built for you.
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-3 mt-2">
+              <a href="#page-discover"
+                 class="inline-flex items-center justify-center px-6 py-2.5 rounded-full text-sm font-bold bg-accent text-white hover:bg-accent-dark transition-colors shadow-lg hover:shadow-xl hover:-translate-y-0.5 transform transition-transform">
+                Explore Events →
+              </a>
+              <a href="#page-matchmaker"
+                 class="inline-flex items-center justify-center glass-hero px-6 py-2.5 rounded-full text-sm font-bold text-white hover:bg-white/20 transition-colors">
+                Find My Match
+              </a>
+            </div>
+
+            <div class="glass-hero rounded-2xl px-8 py-5 mt-6 w-full max-w-lg">
+              <p class="text-white/55 text-[10px] font-bold uppercase tracking-[2px] mb-3">Next Big Event — Code Rush 2026</p>
+              <div class="flex items-center justify-center gap-2 flex-wrap" id="hero-countdown">
+                <div class="flex flex-col items-center min-w-[52px]">
+                  <span id="cd-days" class="count-num text-4xl font-black text-white leading-none">--</span>
+                  <small class="text-white/50 text-[10px] uppercase tracking-widest mt-1">Days</small>
+                </div>
+                <span class="text-white/30 text-3xl font-thin pb-4">:</span>
+                <div class="flex flex-col items-center min-w-[52px]">
+                  <span id="cd-hours" class="count-num text-4xl font-black text-white leading-none">--</span>
+                  <small class="text-white/50 text-[10px] uppercase tracking-widest mt-1">Hours</small>
+                </div>
+                <span class="text-white/30 text-3xl font-thin pb-4">:</span>
+                <div class="flex flex-col items-center min-w-[52px]">
+                  <span id="cd-mins" class="count-num text-4xl font-black text-white leading-none">--</span>
+                  <small class="text-white/50 text-[10px] uppercase tracking-widest mt-1">Mins</small>
+                </div>
+                <span class="text-white/30 text-3xl font-thin pb-4">:</span>
+                <div class="flex flex-col items-center min-w-[52px]">
+                  <span id="cd-secs" class="count-num text-4xl font-black text-white leading-none">--</span>
+                  <small class="text-white/50 text-[10px] uppercase tracking-widest mt-1">Secs</small>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#2f4a40" class="text-white">
+        <div class="w-[90%] max-w-6xl mx-auto py-4">
+          <div class="flex flex-wrap justify-center items-center gap-0">
+            <div class="flex flex-col items-center px-8 py-2">
+              <strong class="text-2xl font-black tracking-tight">12</strong>
+              <span class="text-[11px] uppercase tracking-widest opacity-60 mt-0.5">Events</span>
+            </div>
+            <div class="w-px h-9 bg-white/20"></div>
+            <div class="flex flex-col items-center px-8 py-2">
+              <strong class="text-2xl font-black tracking-tight">₹1.28L+</strong>
+              <span class="text-[11px] uppercase tracking-widest opacity-60 mt-0.5">Prize Pool</span>
+            </div>
+            <div class="w-px h-9 bg-white/20"></div>
+            <div class="flex flex-col items-center px-8 py-2">
+              <strong class="text-2xl font-black tracking-tight">1143</strong>
+              <span class="text-[11px] uppercase tracking-widest opacity-60 mt-0.5">Seats</span>
+            </div>
+            <div class="w-px h-9 bg-white/20"></div>
+            <div class="flex flex-col items-center px-8 py-2">
+              <strong class="text-2xl font-black tracking-tight">6</strong>
+              <span class="text-[11px] uppercase tracking-widest opacity-60 mt-0.5">Departments</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-[90%] max-w-6xl mx-auto py-14">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[2px] text-accent mb-1">Hand-picked</p>
+            <h2 class="text-2xl md:text-3xl font-black text-gray-900 dark:text-white tracking-tight">Featured Events</h2>
+          </div>
+          <a href="#page-discover" class="text-sm font-semibold text-accent hover:underline flex-shrink-0">View all 12 events →</a>
+        </div>
+        <div id="featured-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <div class="bg-white dark:bg-brand-700 border-y border-gray-100 dark:border-brand-600">
+        <div class="w-[90%] max-w-6xl mx-auto py-14">
+          <div class="text-center mb-10">
+            <p class="text-[11px] font-bold uppercase tracking-[2px] text-accent mb-1">Simple & smart</p>
+            <h2 class="text-2xl md:text-3xl font-black text-gray-900 dark:text-white tracking-tight">How Gateways AI Works</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="how-card text-center group">
+              <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-card group-hover:-translate-y-1 transition-transform text-brand-500" style="background:#eaf2ee">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </div>
+              <h3 class="font-bold text-gray-900 dark:text-white mb-1">Discover</h3>
+              <p class="text-sm text-gray-500 dark:text-gray-400">Browse & filter 12+ curated college events across all categories.</p>
+            </div>
+            <div class="how-card text-center group">
+              <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-card group-hover:-translate-y-1 transition-transform" style="background:#fef3c7;color:#92400e">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </div>
+              <h3 class="font-bold text-gray-900 dark:text-white mb-1">Match</h3>
+              <p class="text-sm text-gray-500 dark:text-gray-400">Our AI matchmaker scores events based on your interests and preferences.</p>
+            </div>
+            <div class="how-card text-center group">
+              <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-card group-hover:-translate-y-1 transition-transform" style="background:#ede9fe;color:#6d28d9">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </div>
+              <h3 class="font-bold text-gray-900 dark:text-white mb-1">Save</h3>
+              <p class="text-sm text-gray-500 dark:text-gray-400">Favorite events you love — saved instantly to your device.</p>
+            </div>
+            <div class="how-card text-center group">
+              <div class="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-card group-hover:-translate-y-1 transition-transform" style="background:#dcfce7;color:#166534">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              </div>
+              <h3 class="font-bold text-gray-900 dark:text-white mb-1">Register</h3>
+              <p class="text-sm text-gray-500 dark:text-gray-400">Secure your spot with instant validation and confirmation.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- DISCOVER -->
+    <section id="page-discover" class="page">
+
+      <div class="dot-pattern" style="background: linear-gradient(120deg, #1c3830, #2f5246)">
+        <div class="w-[90%] max-w-6xl mx-auto py-10 md:py-14">
+          <p class="text-[11px] font-bold uppercase tracking-[2px] text-accent/80 mb-2">All Events</p>
+          <h2 class="font-serif text-3xl md:text-4xl font-bold text-white mb-2">Discover Events</h2>
+          <p class="text-white/65 text-sm max-w-md">Search, filter, and sort through every event happening this semester.</p>
+        </div>
+      </div>
+
+      <div class="w-[90%] max-w-6xl mx-auto py-8">
+        <div class="bg-white dark:bg-brand-700 border border-gray-200 dark:border-brand-600 rounded-2xl shadow-card p-4 mb-7">
+          <div class="flex flex-col md:flex-row gap-3">
+            <div class="flex-1 relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </span>
+              <input id="search-input" type="search" placeholder="Search events, venues, prizes…"
+                     oninput="applyFilters()" class="form-input pl-9 text-sm" />
+            </div>
+            <select id="filter-cat" onchange="applyFilters()" class="form-input text-sm w-full md:w-36">
+              <option value="all">All Categories</option>
+              <option value="tech">Tech</option>
+              <option value="sports">Sports</option>
+              <option value="cultural">Cultural</option>
+            </select>
+            <select id="filter-type" onchange="applyFilters()" class="form-input text-sm w-full md:w-40">
+              <option value="all">All Types</option>
+              <option value="competition">Competition</option>
+              <option value="workshop">Workshop</option>
+              <option value="seminar">Seminar</option>
+              <option value="networking">Networking</option>
+            </select>
+            <select id="sort-by" onchange="applyFilters()" class="form-input text-sm w-full md:w-36">
+              <option value="date">Sort: Date</option>
+              <option value="name">Sort: Name</option>
+              <option value="seats">Sort: Seats</option>
+              <option value="prize">Sort: Prize</option>
+            </select>
+          </div>
+          <div id="filter-status" class="text-xs text-gray-400 dark:text-gray-500 mt-2.5 pl-1"></div>
+        </div>
+
+        <div id="discover-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <div id="discover-empty" class="hidden text-center py-20">
+          <p class="text-lg font-semibold text-gray-700 dark:text-gray-300">No events match your filters</p>
+          <p class="text-sm text-gray-400 mt-1">Try adjusting your search or clear the filters.</p>
+          <button onclick="clearFilters()" class="mt-4 px-5 py-2 rounded-full text-sm font-semibold text-white" style="background:#2f4a40">Clear Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATCHMAKER -->
+    <section id="page-matchmaker" class="page">
+
+      <div class="dot-pattern" style="background: linear-gradient(120deg, #2a1f3d, #3d2e5e)">
+        <div class="w-[90%] max-w-6xl mx-auto py-10 md:py-14">
+          <p class="text-[11px] font-bold uppercase tracking-[2px] text-purple-300/80 mb-2">AI Powered</p>
+          <h2 class="font-serif text-3xl md:text-4xl font-bold text-white mb-2">Event Matchmaker</h2>
+          <p class="text-white/65 text-sm max-w-md">Tell us what you love — we'll find your perfect events with a match score and reasoning.</p>
+        </div>
+      </div>
+
+      <div class="w-[90%] max-w-6xl mx-auto py-10">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+
+          <div class="bg-white dark:bg-brand-700 rounded-2xl border border-gray-200 dark:border-brand-600 shadow-card p-7">
+            <h3 class="font-bold text-lg text-gray-900 dark:text-white mb-1">Your Interests</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">Select everything that applies to you.</p>
+
+            <fieldset class="mb-6">
+              <legend class="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-3">Event Categories</legend>
+              <div class="grid grid-cols-3 gap-3">
+                <label class="mm-chip" id="chip-tech">
+                  <input type="checkbox" id="mm-tech" class="sr-only" onchange="onChipChange(this,'chip-tech')" />
+                  <span class="flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 border-gray-200 dark:border-brand-600 cursor-pointer transition-all hover:border-accent text-center">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    <span class="text-xs font-semibold">Tech</span>
+                  </span>
+                </label>
+                <label class="mm-chip" id="chip-sports">
+                  <input type="checkbox" id="mm-sports" class="sr-only" onchange="onChipChange(this,'chip-sports')" />
+                  <span class="flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 border-gray-200 dark:border-brand-600 cursor-pointer transition-all hover:border-accent text-center">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-pink-500"><circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l4.24 4.24"/><path d="M14.83 9.17l4.24-4.24"/><path d="M14.83 14.83l4.24 4.24"/><path d="M9.17 14.83l-4.24 4.24"/><circle cx="12" cy="12" r="4"/></svg>
+                    <span class="text-xs font-semibold">Sports</span>
+                  </span>
+                </label>
+                <label class="mm-chip" id="chip-cultural">
+                  <input type="checkbox" id="mm-cultural" class="sr-only" onchange="onChipChange(this,'chip-cultural')" />
+                  <span class="flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 border-gray-200 dark:border-brand-600 cursor-pointer transition-all hover:border-accent text-center">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-amber-500"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                    <span class="text-xs font-semibold">Cultural</span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="mb-7">
+              <legend class="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-3">Preferred Format</legend>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="mm-radio" id="radio-competition">
+                  <input type="radio" name="mm-type" value="competition" class="sr-only" onchange="onRadioChange('radio-competition')" />
+                  <span class="flex items-center gap-2.5 px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-brand-600 cursor-pointer transition-all hover:border-accent text-sm font-semibold">Competition</span>
+                </label>
+                <label class="mm-radio" id="radio-workshop">
+                  <input type="radio" name="mm-type" value="workshop" class="sr-only" onchange="onRadioChange('radio-workshop')" />
+                  <span class="flex items-center gap-2.5 px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-brand-600 cursor-pointer transition-all hover:border-accent text-sm font-semibold">Workshop</span>
+                </label>
+                <label class="mm-radio" id="radio-seminar">
+                  <input type="radio" name="mm-type" value="seminar" class="sr-only" onchange="onRadioChange('radio-seminar')" />
+                  <span class="flex items-center gap-2.5 px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-brand-600 cursor-pointer transition-all hover:border-accent text-sm font-semibold">Seminar</span>
+                </label>
+                <label class="mm-radio" id="radio-networking">
+                  <input type="radio" name="mm-type" value="networking" class="sr-only" onchange="onRadioChange('radio-networking')" />
+                  <span class="flex items-center gap-2.5 px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-brand-600 cursor-pointer transition-all hover:border-accent text-sm font-semibold">Networking</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <button onclick="runMatchmaker()"
+                    class="w-full py-3 rounded-xl text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:shadow-lg"
+                    style="background: linear-gradient(135deg, #2f4a40, #4caf82)">
+              Find My Best Matches
+            </button>
+            <p id="mm-error" class="hidden text-center text-sm text-red-500 mt-3"></p>
+          </div>
+
+          <div id="mm-results" class="hidden">
+            <div class="flex items-center justify-between mb-5">
+              <h3 class="font-bold text-lg text-gray-900 dark:text-white">Your Matches</h3>
+              <span id="mm-result-count" class="text-xs bg-accent/10 text-accent font-bold px-3 py-1 rounded-full"></span>
+            </div>
+            <div id="mm-cards" class="flex flex-col gap-4"></div>
+          </div>
+
+          <div id="mm-idle" class="flex flex-col items-center justify-center text-center py-16">
+            <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 text-white" style="background:#2f4a40">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p class="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-1">Gateways AI Matchmaker</p>
+            <p class="text-sm text-gray-400">Fill in your preferences and hit "Find My Best Matches" to see personalised results with a match score.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REGISTER -->
+    <section id="page-register" class="page">
+
+      <div class="dot-pattern" style="background: linear-gradient(120deg, #182a1e, #2f4a40)">
+        <div class="w-[90%] max-w-6xl mx-auto py-10 md:py-14">
+          <p class="text-[11px] font-bold uppercase tracking-[2px] text-accent/80 mb-2">Secure your spot</p>
+          <h2 class="font-serif text-3xl md:text-4xl font-bold text-white mb-2">Event Registration</h2>
+          <p class="text-white/65 text-sm max-w-md">Fill in your details below. All fields are required.</p>
+        </div>
+      </div>
+
+      <div class="w-[90%] max-w-6xl mx-auto py-10">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-7">
+
+          <div class="lg:col-span-2">
+            <form id="reg-form" onsubmit="submitRegistration(event)" novalidate
+                  class="bg-white dark:bg-brand-700 rounded-2xl border border-gray-200 dark:border-brand-600 shadow-card overflow-hidden">
+
+              <fieldset class="p-6 md:p-8 border-b border-gray-100 dark:border-brand-600">
+                <legend class="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-5">Personal Details</legend>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label for="reg-name" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Full Name <span class="text-red-500">*</span></label>
+                    <input id="reg-name" type="text" placeholder="e.g. Kaushik Sharma" class="form-input" required autocomplete="name" />
+                    <span class="field-err" id="err-name"></span>
+                  </div>
+                  <div>
+                    <label for="reg-sid" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Student ID <span class="text-red-500">*</span></label>
+                    <input id="reg-sid" type="text" placeholder="e.g. 2451234" class="form-input" required inputmode="numeric" maxlength="7" autocomplete="off" />
+                    <span class="field-err" id="err-sid"></span>
+                  </div>
+                  <div>
+                    <label for="reg-dept" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Department <span class="text-red-500">*</span></label>
+                    <select id="reg-dept" class="form-input" required>
+                      <option value="">Select department…</option>
+                      <option>Computer Science</option>
+                      <option>Electronics &amp; Communication</option>
+                      <option>Mechanical Engineering</option>
+                      <option>Civil Engineering</option>
+                      <option>Business Administration</option>
+                      <option>Arts &amp; Humanities</option>
+                    </select>
+                    <span class="field-err" id="err-dept"></span>
+                  </div>
+                  <div>
+                    <label for="reg-email" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Email <span class="text-red-500">*</span></label>
+                    <input id="reg-email" type="email" placeholder="you@christuniversity.in" class="form-input" required autocomplete="email" />
+                    <span class="field-err" id="err-email"></span>
+                  </div>
+                  <div>
+                    <label for="reg-phone" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Phone <span class="text-red-500">*</span></label>
+                    <input id="reg-phone" type="tel" placeholder="10-digit mobile number" class="form-input" required inputmode="numeric" maxlength="10" autocomplete="tel" />
+                    <span class="field-err" id="err-phone"></span>
+                  </div>
+                  <div>
+                    <label for="reg-event" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Event <span class="text-red-500">*</span></label>
+                    <select id="reg-event" class="form-input" required>
+                      <option value="">Select event…</option>
+                    </select>
+                    <span class="field-err" id="err-event"></span>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="p-6 md:p-8 flex flex-wrap gap-3">
+                <button type="submit"
+                        class="px-7 py-2.5 rounded-full text-sm font-bold text-white hover:-translate-y-0.5 transition-all hover:shadow-lg"
+                        style="background:#2f4a40">
+                  Register Now →
+                </button>
+                <button type="button" onclick="resetRegForm()"
+                        class="px-5 py-2.5 rounded-full text-sm font-semibold text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-brand-600 hover:bg-gray-200 dark:hover:bg-brand-500 transition-colors">
+                  Reset
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="flex flex-col gap-5">
+            <div class="bg-white dark:bg-brand-700 rounded-2xl border border-gray-200 dark:border-brand-600 shadow-card p-6">
+              <h3 class="font-bold text-gray-900 dark:text-white mb-3">Instructions</h3>
+              <ul class="text-sm text-gray-500 dark:text-gray-400 space-y-2 list-none">
+                <li class="flex gap-2"><span class="text-accent font-bold">•</span> Use your official college email address.</li>
+                <li class="flex gap-2"><span class="text-accent font-bold">•</span> Student ID must be 7 digits starting with 24 or 23.</li>
+                <li class="flex gap-2"><span class="text-accent font-bold">•</span> One registration per student per event.</li>
+                <li class="flex gap-2"><span class="text-accent font-bold">•</span> You'll receive a confirmation notification.</li>
+              </ul>
+            </div>
+            <div class="bg-white dark:bg-brand-700 rounded-2xl border border-gray-200 dark:border-brand-600 shadow-card p-6">
+              <h3 class="font-bold text-gray-900 dark:text-white mb-3">Contact</h3>
+              <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">Facing issues? Reach the Event Desk:</p>
+              <a href="mailto:events@christuniversity.in" class="block text-sm font-semibold text-accent hover:underline">events@christuniversity.in</a>
+              <a href="tel:+918040129100" class="block text-sm font-semibold text-accent mt-1 hover:underline">+91 80 4012 9100</a>
+            </div>
+            <div class="bg-white dark:bg-brand-700 rounded-2xl border border-gray-200 dark:border-brand-600 shadow-card p-6">
+              <h3 class="font-bold text-gray-900 dark:text-white mb-3">Your Registrations</h3>
+              <div id="my-regs-list">
+                <p class="text-sm text-gray-400">No registrations yet.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAVORITES -->
+    <section id="page-favorites" class="page">
+
+      <div class="dot-pattern" style="background: linear-gradient(120deg, #3d1a2e, #5e2f4a)">
+        <div class="w-[90%] max-w-6xl mx-auto py-10 md:py-14">
+          <p class="text-[11px] font-bold uppercase tracking-[2px] text-pink-300/80 mb-2">Your collection</p>
+          <h2 class="font-serif text-3xl md:text-4xl font-bold text-white mb-2">Favorite Events</h2>
+          <p class="text-white/65 text-sm max-w-md">Events you've saved. Click the heart on any event card to add it here.</p>
+        </div>
+      </div>
+
+      <div class="w-[90%] max-w-6xl mx-auto py-10">
+        <div id="fav-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <div id="fav-empty" class="hidden text-center py-24">
+          <p class="text-xl font-semibold text-gray-700 dark:text-gray-300 mb-2">No favorites yet</p>
+          <p class="text-sm text-gray-400 mb-6">Head to Discover and save events you love.</p>
+          <a href="#page-discover"
+             class="inline-flex items-center justify-center px-6 py-2.5 rounded-full text-sm font-bold text-white"
+             style="background:#2f4a40">Browse Events →</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- EVENT DETAIL MODAL -->
+  <dialog id="event-modal"
+          class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-lg rounded-2xl shadow-xl max-h-[90vh] overflow-y-auto bg-white dark:bg-brand-700">
+    <div class="p-7 relative">
+      <button onclick="document.getElementById('event-modal').close()"
+              class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 dark:bg-brand-600 flex items-center justify-center text-sm text-gray-500 dark:text-gray-300 hover:bg-gray-200 transition-colors">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </dialog>
+
+  <!-- SUCCESS MODAL -->
+  <dialog id="success-modal"
+          class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-md rounded-2xl shadow-xl bg-white dark:bg-brand-700">
+    <div class="p-10 text-center">
+      <div class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-5 text-white" style="background:#4caf82">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2 class="text-2xl font-black text-gray-900 dark:text-white mb-2">Registration Confirmed!</h2>
+      <p id="success-msg" class="text-sm text-gray-500 dark:text-gray-400 mb-6 leading-relaxed"></p>
+      <button onclick="document.getElementById('success-modal').close()"
+              class="px-8 py-3 rounded-full text-sm font-bold text-white"
+              style="background:#2f4a40">Done</button>
+    </div>
+  </dialog>
+
+  <footer style="background:#1a2e26" class="text-white/70 py-10">
+    <div class="w-[90%] max-w-6xl mx-auto">
+      <div class="flex flex-wrap justify-between items-start gap-8 mb-8">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="w-7 h-7 rounded-lg bg-accent flex items-center justify-center text-white text-xs font-black">G</span>
+            <span class="text-white font-black text-base tracking-tight">Gateways 2026</span>
+          </div>
+          <p class="text-xs opacity-60">Christ University · Bengaluru, India</p>
+          <p class="text-xs opacity-60 mt-0.5">Smart College Event Manager & AI Matchmaker</p>
+        </div>
+        <div class="flex gap-10">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-white/40 mb-3">Navigate</p>
+            <div class="flex flex-col gap-2">
+              <a href="#page-home" class="text-sm text-white/60 hover:text-white transition-colors">Home</a>
+              <a href="#page-discover" class="text-sm text-white/60 hover:text-white transition-colors">Discover</a>
+              <a href="#page-matchmaker" class="text-sm text-white/60 hover:text-white transition-colors">Matchmaker</a>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest text-white/40 mb-3">Account</p>
+            <div class="flex flex-col gap-2">
+              <a href="#page-register" class="text-sm text-white/60 hover:text-white transition-colors">Register</a>
+              <a href="#page-favorites" class="text-sm text-white/60 hover:text-white transition-colors">Favorites</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-white/10 pt-5 flex flex-wrap justify-between gap-3 text-[11px] text-white/35">
+        <span>© 2026 Gateways · Christ University</span>
+        <span>Built for FSD Lab · Vanilla JS + Tailwind CSS</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const safeLS = {
+      get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+      set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+    };
+
+    const EVENTS = [
+      { id:1,  title:'Code Rush 2026',      category:'tech',     type:'competition', date:'2026-08-15', time:'09:00 AM', venue:'CS Lab Block A',     prize:'₹15,000', seats:50,  desc:'Annual competitive programming contest. Solve algorithmic challenges across data structures, dynamic programming, and graph theory in a 3-hour sprint.', highlights:['Solo or duo teams','HackerRank platform','Certificate for all participants','Top 3 win cash prizes'], dept:'Computer Science' },
+      { id:2,  title:'HackFest 2026',        category:'tech',     type:'competition', date:'2026-08-22', time:'08:00 AM', venue:'Innovation Hub',       prize:'₹30,000', seats:80,  desc:'36-hour hackathon challenging teams to build innovative solutions for real-world social problems. Mentors from top tech companies will guide you.',  highlights:['Teams of 2–4','Problem statements revealed on day 1','Sponsored by TechCorp India','Prototype demo to jury'], dept:'Computer Science' },
+      { id:3,  title:'AI & ML Workshop',     category:'tech',     type:'workshop',    date:'2026-08-28', time:'10:00 AM', venue:'Seminar Hall A',       prize:null,       seats:60,  desc:'Hands-on 2-day deep dive into machine learning fundamentals. Build and deploy a real image classifier using PyTorch. Industry expert-led.',          highlights:['Bring your laptop','Python basics required','All materials provided','Certificate of completion'], dept:'Computer Science' },
+      { id:4,  title:'Web Dev Bootcamp',     category:'tech',     type:'workshop',    date:'2026-09-05', time:'09:30 AM', venue:'CS Lab Block B',       prize:null,       seats:40,  desc:'Intensive full-day bootcamp covering HTML5, CSS Grid, JavaScript, and deploying a live portfolio site. Perfect for first-year students.',             highlights:['Beginner-friendly','Live coding sessions','Portfolio project','GitHub integration'], dept:'Computer Science' },
+      { id:5,  title:'Startup Pitch Night',  category:'tech',     type:'networking',  date:'2026-09-20', time:'05:00 PM', venue:'Boardroom 301',        prize:'₹20,000', seats:30,  desc:'Pitch your startup idea to a panel of investors and alumni entrepreneurs. Best 3 pitches win seed funding support and mentorship.',                  highlights:['5-minute pitch','Q&A with investors','Networking dinner','VC connections'], dept:'Business Administration' },
+      { id:6,  title:'Cricket Premier League',category:'sports',  type:'competition', date:'2026-08-18', time:'07:00 AM', venue:'Main Ground',          prize:'₹10,000', seats:120, desc:'Inter-department T20 tournament with 8 teams. Knockout rounds across 3 days. Trophies, medals, and best player awards for each position.',           highlights:['T20 format','8 department teams','Live scoring on app','Best player award'], dept:'Sports Council' },
+      { id:7,  title:'Valorant Open',        category:'sports',  type:'competition', date:'2026-08-25', time:'02:00 PM', venue:'E-Sports Arena',       prize:'₹8,000',  seats:64,  desc:'Official college Valorant championship. Single elimination bracket with 16 teams of 5. High-end setups provided. Spectator seats available.',          highlights:['Teams of 5','16 team bracket','PCs provided','Live stream on Discord'], dept:'Sports Council' },
+      { id:8,  title:'Yoga & Wellness Day',  category:'sports',  type:'seminar',     date:'2026-09-10', time:'06:30 AM', venue:'Amphitheater',         prize:null,       seats:200, desc:'Morning session with certified yoga instructor followed by a mental-health seminar by psychologist Dr. Priya Menon. Open to all students.',           highlights:['Certified instructor','Free entry','Mat provided','Certificate'], dept:'Sports Council' },
+      { id:9,  title:'Crescendo 2026',       category:'cultural', type:'competition', date:'2026-08-20', time:'04:00 PM', venue:'Main Auditorium',      prize:'₹12,000', seats:150, desc:'Annual inter-college music competition with categories: solo vocal, group band, and acoustic unplugged. Professional audio setup and live audience.',   highlights:['3 categories','Professional jury','Sound equipment provided','Live streamed'], dept:'Arts & Humanities' },
+      { id:10, title:'Drama Fiesta',          category:'cultural', type:'competition', date:'2026-09-02', time:'05:30 PM', venue:'Open Air Stage',       prize:'₹8,000',  seats:100, desc:'Street play and one-act drama competition. Teams of 6–12 members. Theme revealed 48 hours before the event. Costumes and props allowed.',            highlights:['Teams 6–12','Theme on D-2','Props allowed','Audience vote counts'], dept:'Arts & Humanities' },
+      { id:11, title:'Open Mic Night',        category:'cultural', type:'networking',  date:'2026-09-15', time:'06:00 PM', venue:'Campus Courtyard',     prize:null,       seats:80,  desc:'Monthly open mic evening — poetry, comedy, spoken word, music. Anyone can sign up for a 5-minute slot. Casual, creative, and welcoming.',            highlights:['Walk-in welcome','5-min slots','PA system available','Light refreshments'], dept:'Arts & Humanities' },
+      { id:12, title:'Alumni Connect 2026',   category:'cultural', type:'networking',  date:'2026-09-25', time:'03:00 PM', venue:'Main Hall',            prize:null,       seats:300, desc:'Annual networking event connecting current students with 200+ alumni across industry verticals. Panel talks, 1:1 sessions, and a campus walk.',       highlights:['200+ alumni','Panel discussions','Resume reviews','Industry insights'], dept:'All Departments' },
+    ];
+
+    const state = {
+      favorites:     safeLS.get('eh_favs', []),
+      registrations: safeLS.get('eh_regs', []),
+      theme:         safeLS.get('eh_theme', 'light'),
+    };
+
+    function persist() {
+      safeLS.set('eh_favs',  state.favorites);
+      safeLS.set('eh_regs',  state.registrations);
+      safeLS.set('eh_theme', state.theme);
+    }
+
+    const ICON_SUN  = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+    const ICON_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    const HEART_ON  = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#ef4444" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+    const HEART_OFF = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+
+    /* THEME */
+    function applyTheme() {
+      const dark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('theme-icon').innerHTML = dark ? ICON_SUN : ICON_MOON;
+    }
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(); persist();
+    }
+
+    /* MOBILE NAV */
+    function toggleMobileNav() {
+      const nav      = document.getElementById('mobile-nav');
+      const ham      = document.getElementById('hamburger');
+      const backdrop = document.getElementById('nav-backdrop');
+      const open     = !nav.classList.toggle('hidden');
+      nav.classList.toggle('flex', open);
+      ham.classList.toggle('open', open);
+      if (backdrop) {
+        if (open) { backdrop.classList.remove('hidden'); void backdrop.offsetWidth; backdrop.classList.add('visible'); }
+        else { backdrop.classList.remove('visible'); setTimeout(() => backdrop.classList.add('hidden'), 260); }
+      }
+      if (open) { nav.classList.remove('open-anim'); void nav.offsetWidth; nav.classList.add('open-anim'); }
+    }
+
+    /* COUNTDOWN */
+    function startCountdown(target, ids) {
+      const prev = {};
+      function tick() {
+        let diff = new Date(target + 'T09:00:00').getTime() - Date.now();
+        if (diff <= 0) { ids.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '00'; }); return; }
+        const vals = [Math.floor(diff/86400000), Math.floor((diff%86400000)/3600000), Math.floor((diff%3600000)/60000), Math.floor((diff%60000)/1000)];
+        ids.forEach((id, i) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const v = String(vals[i]).padStart(2, '0');
+          if (prev[id] !== v) { el.textContent = v; prev[id] = v; }
+        });
+      }
+      tick(); setInterval(tick, 1000);
+    }
+
+    /* HELPERS */
+    const formatDate = d => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+    const daysUntil  = d => {
+      const diff = new Date(d + 'T00:00:00').getTime() - Date.now();
+      if (diff <= 0) return 'Happening now';
+      const days = Math.ceil(diff / 86400000);
+      return days === 1 ? 'Tomorrow' : `In ${days} days`;
+    };
+    const seatPct   = ev => Math.min(95, 30 + ev.id * 7);
+    const isFav     = id => state.favorites.includes(id);
+    const catColor  = c  => c === 'tech' ? '#3b82f6' : c === 'sports' ? '#ec4899' : '#f59e0b';
+
+    /* EVENT CARD */
+    function buildEventCard(ev, ctx) {
+      const fav    = isFav(ev.id);
+      const pct    = seatPct(ev);
+      const until  = daysUntil(ev.date);
+      const isNow  = until === 'Happening now';
+      return `
+        <div class="bg-white dark:bg-brand-700 rounded-2xl border border-gray-200 dark:border-brand-600 shadow-card card-lift card-enter overflow-hidden flex flex-col">
+          <div class="h-1.5 ${ev.category==='tech'?'bg-blue-500':ev.category==='sports'?'bg-pink-500':'bg-amber-400'}"></div>
+          <div class="p-5 flex flex-col flex-1 gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center text-white text-xs font-black" style="background:${catColor(ev.category)}">${ev.title[0]}</div>
+                <div>
+                  <h3 class="font-bold text-gray-900 dark:text-white text-sm leading-tight">${ev.title}</h3>
+                  <p class="text-xs text-gray-400 mt-0.5">${ev.venue}</p>
+                </div>
+              </div>
+              <button onclick="toggleFavorite(${ev.id},this)" aria-label="Toggle favourite"
+                      class="flex-shrink-0 ${fav?'text-red-500':'text-gray-400 hover:text-red-400'}"
+                      id="fav-btn-${ev.id}-${ctx}">${fav?HEART_ON:HEART_OFF}</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full tag-${ev.category}">${ev.category}</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full tag-${ev.type}">${ev.type}</span>
+              ${ev.prize?`<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300">${ev.prize}</span>`:''}
+            </div>
+            <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+              <span>${formatDate(ev.date)}</span><span class="text-gray-300">·</span><span>${ev.time}</span>
+            </div>
+            <div class="text-xs font-semibold px-2.5 py-1 rounded-full inline-flex items-center gap-1.5 self-start ${isNow?'bg-red-100 text-red-700':'bg-accent/10 text-accent'}">
+              <span class="w-1.5 h-1.5 rounded-full ${isNow?'bg-red-500':'bg-accent'} animate-pulse"></span>${until}
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] text-gray-400 mb-1">
+                <span>${Math.round(ev.seats*pct/100)} / ${ev.seats} registered</span><span>${pct}% full</span>
+              </div>
+              <progress class="capacity-meter" max="100" value="${pct}"
+                        style="accent-color:${pct>75?'#f87171':pct>50?'#f59e0b':'#4caf82'}"></progress>
+            </div>
+            <div class="flex gap-2 mt-auto pt-1">
+              <button onclick="openEventModal(${ev.id})"
+                      class="flex-1 py-2 rounded-xl text-xs font-semibold border border-gray-200 dark:border-brand-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-brand-600 transition-colors">
+                View Details
+              </button>
+              <button onclick="prefillRegister(${ev.id})"
+                      class="flex-1 py-2 rounded-xl text-xs font-bold text-white hover:opacity-90" style="background:#2f4a40">
+                Register →
+              </button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    /* GRIDS */
+    function renderFeatured() {
+      const el = document.getElementById('featured-grid');
+      if (el) el.innerHTML = [EVENTS[0],EVENTS[1],EVENTS[8]].map(ev => buildEventCard(ev,'featured')).join('');
+    }
+
+    function renderFavorites() {
+      const grid  = document.getElementById('fav-grid');
+      const empty = document.getElementById('fav-empty');
+      if (!grid) return;
+      const favs = EVENTS.filter(ev => state.favorites.includes(ev.id));
+      grid.classList.toggle('hidden', !favs.length);
+      empty.classList.toggle('hidden', !!favs.length);
+      grid.innerHTML = favs.map(ev => buildEventCard(ev,'favorites')).join('');
+    }
+
+    function updateFavBadge() {
+      const badge = document.getElementById('fav-badge');
+      if (!badge) return;
+      const n = state.favorites.length;
+      badge.textContent = n;
+      badge.classList.toggle('hidden', !n);
+    }
+
+    /* DISCOVER */
+    function applyFilters() {
+      const q    = (document.getElementById('search-input')?.value||'').toLowerCase().trim();
+      const cat  = document.getElementById('filter-cat')?.value  || 'all';
+      const type = document.getElementById('filter-type')?.value || 'all';
+      const sort = document.getElementById('sort-by')?.value     || 'date';
+
+      let results = EVENTS.filter(ev =>
+        (!q || [ev.title,ev.venue,ev.desc,ev.prize||''].some(s=>s.toLowerCase().includes(q))) &&
+        (cat  === 'all' || ev.category === cat) &&
+        (type === 'all' || ev.type === type)
+      );
+
+      results.sort((a,b) => {
+        if (sort==='date')  return new Date(a.date)-new Date(b.date);
+        if (sort==='name')  return a.title.localeCompare(b.title);
+        if (sort==='seats') return b.seats-a.seats;
+        if (sort==='prize') return (b.prize?parseInt(b.prize.replace(/[₹,L+]/g,'')):0)-(a.prize?parseInt(a.prize.replace(/[₹,L+]/g,'')):0);
+        return 0;
+      });
+
+      const grid   = document.getElementById('discover-grid');
+      const empty  = document.getElementById('discover-empty');
+      const status = document.getElementById('filter-status');
+      if (!grid) return;
+
+      grid.classList.toggle('hidden', !results.length);
+      empty.classList.toggle('hidden', !!results.length);
+      grid.innerHTML = results.map(ev => buildEventCard(ev,'discover')).join('');
+
+      if (status) {
+        const active = [q, cat!=='all', type!=='all'].filter(Boolean).length;
+        status.textContent = active
+          ? `Showing ${results.length} of ${EVENTS.length} events · ${active} filter${active>1?'s':''} active`
+          : `Showing all ${results.length} events`;
+      }
+    }
+
+    function clearFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-cat').value   = 'all';
+      document.getElementById('filter-type').value  = 'all';
+      document.getElementById('sort-by').value      = 'date';
+      applyFilters();
+    }
+
+    /* MODAL */
+    function openEventModal(id) {
+      const ev        = EVENTS.find(e=>e.id===id);
+      if (!ev) return;
+      const fav       = isFav(id);
+      const pct       = seatPct(ev);
+      const filled    = Math.round(ev.seats*pct/100);
+      const alreadyReg = state.registrations.some(r=>r.eventId===ev.id);
+      const capColor  = pct>=90?'#ef4444':pct>=70?'#f59e0b':'#4caf82';
+      const capLabel  = pct>=95?'Almost Full!':pct>=70?'Filling Up':'Seats Available';
+      const days      = Math.ceil((new Date(ev.date+'T00:00:00')-Date.now())/86400000);
+      const daysLabel = days<=0?'Ended':days===1?'Tomorrow':`In ${days} days`;
+
+      document.getElementById('modal-body').innerHTML = `
+        <div class="flex items-start gap-3 mb-1">
+          <div class="w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center text-white text-sm font-black" style="background:${catColor(ev.category)}">${ev.title[0]}</div>
+          <div class="flex-1 min-w-0">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-accent">${ev.category} · ${ev.type}</span>
+            <h2 class="text-xl font-black text-gray-900 dark:text-white leading-tight mt-0.5">${ev.title}</h2>
+          </div>
+          ${alreadyReg?`<span class="flex-shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-green-100 text-green-700">Registered</span>`:''}
+        </div>
+        <div class="flex flex-wrap gap-2 my-3 text-xs text-gray-500 dark:text-gray-400">
+          <span class="bg-gray-100 dark:bg-brand-600 px-2.5 py-1 rounded-full">${formatDate(ev.date)}</span>
+          <span class="bg-gray-100 dark:bg-brand-600 px-2.5 py-1 rounded-full">${ev.time}</span>
+          <span class="bg-gray-100 dark:bg-brand-600 px-2.5 py-1 rounded-full">${ev.venue}</span>
+          ${ev.prize?`<span class="bg-amber-50 px-2.5 py-1 rounded-full font-bold text-amber-600">${ev.prize}</span>`:''}
+          <span class="bg-gray-100 dark:bg-brand-600 px-2.5 py-1 rounded-full">${daysLabel}</span>
+        </div>
+        <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-4">${ev.desc}</p>
+        <div class="mb-5 p-4 rounded-xl bg-gray-50 dark:bg-brand-700/50 border border-gray-100 dark:border-brand-600">
+          <div class="flex justify-between text-xs mb-2">
+            <span class="font-semibold text-gray-700 dark:text-gray-200">Seat Capacity</span>
+            <span class="font-bold" style="color:${capColor}">${capLabel}</span>
+          </div>
+          <progress class="capacity-meter" max="100" value="${pct}" style="accent-color:${capColor}"></progress>
+          <div class="flex justify-between text-[11px] text-gray-400 mt-1.5">
+            <span>${filled} registered</span><span>${ev.seats-filled} remaining</span>
+          </div>
+        </div>
+        <div class="mb-5">
+          <p class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Highlights</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            ${ev.highlights.map(h=>`<div class="flex gap-2 text-sm text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-brand-700/50 rounded-lg px-3 py-2"><span class="text-accent font-bold flex-shrink-0">✓</span><span>${h}</span></div>`).join('')}
+          </div>
+        </div>
+        <p class="text-[11px] text-gray-400 mb-4">Organised by <strong class="text-gray-500 dark:text-gray-300">${ev.dept}</strong></p>
+        <div class="flex gap-2">
+          ${alreadyReg
+            ?`<button class="flex-1 py-2.5 rounded-xl text-sm font-bold text-white/70 cursor-default" style="background:#3d5e52">Already Registered</button>`
+            :`<button onclick="prefillRegister(${ev.id});document.getElementById('event-modal').close()"
+                      class="flex-1 py-2.5 rounded-xl text-sm font-bold text-white hover:-translate-y-0.5 transition-transform"
+                      style="background:#2f4a40">Register Now →</button>`}
+          <button onclick="toggleFavorite(${ev.id},this)"
+                  class="px-4 py-2.5 rounded-xl text-sm border border-gray-200 dark:border-brand-600 transition-colors hover:bg-gray-50 ${fav?'text-red-500':'text-gray-400'}">
+            ${fav?HEART_ON:HEART_OFF}
+          </button>
+        </div>`;
+
+      document.getElementById('event-modal').showModal();
+    }
+
+    /* FAVORITES */
+    function toggleFavorite(id, btn) {
+      const idx = state.favorites.indexOf(id);
+      if (idx===-1) { state.favorites.push(id); showToast('Added to favorites','success'); }
+      else           { state.favorites.splice(idx,1); showToast('Removed from favorites','info'); }
+      persist(); updateFavBadge(); renderFavorites();
+      const fav = isFav(id);
+      document.querySelectorAll(`[id^="fav-btn-${id}-"]`).forEach(b => {
+        b.innerHTML = fav?HEART_ON:HEART_OFF;
+        b.classList.toggle('text-red-500',fav);
+        b.classList.toggle('text-gray-400',!fav);
+      });
+      if (btn) { btn.innerHTML=fav?HEART_ON:HEART_OFF; btn.classList.toggle('text-red-500',fav); btn.classList.toggle('text-gray-400',!fav); }
+    }
+
+    /* MATCHMAKER */
+    function onChipChange(input, chipId) {
+      const span = document.querySelector(`#${chipId} span`);
+      if (!span) return;
+      span.classList.toggle('border-accent', input.checked);
+      span.classList.toggle('bg-accent/5',   input.checked);
+      span.classList.toggle('border-gray-200',!input.checked);
+    }
+
+    function onRadioChange(radioId) {
+      document.querySelectorAll('.mm-radio span').forEach(s => {
+        s.classList.remove('border-accent','bg-accent/5');
+        s.classList.add('border-gray-200','dark:border-brand-600');
+      });
+      const span = document.querySelector(`#${radioId} span`);
+      if (span) { span.classList.add('border-accent','bg-accent/5'); span.classList.remove('border-gray-200','dark:border-brand-600'); }
+    }
+
+    function runMatchmaker() {
+      const cats   = { tech:document.getElementById('mm-tech')?.checked, sports:document.getElementById('mm-sports')?.checked, cultural:document.getElementById('mm-cultural')?.checked };
+      const typeEl = document.querySelector('input[name="mm-type"]:checked');
+      const errEl  = document.getElementById('mm-error');
+      if (!Object.values(cats).some(Boolean)) { errEl.classList.remove('hidden'); errEl.textContent='Please select at least one category.'; return; }
+      if (!typeEl) { errEl.classList.remove('hidden'); errEl.textContent='Please select a preferred format.'; return; }
+      errEl.classList.add('hidden');
+
+      const scored = EVENTS.map(ev => {
+        let score=0; const reasons=[];
+        if (cats[ev.category]) { score+=50; reasons.push(`Matches your interest in ${ev.category}`); }
+        if (ev.type===typeEl.value) { score+=30; reasons.push(`Your preferred format: ${ev.type}`); }
+        if (ev.prize) { score+=10; reasons.push(`Cash prize of ${ev.prize}`); }
+        const d = Math.ceil((new Date(ev.date+'T00:00:00')-Date.now())/86400000);
+        if (d>0&&d<=30) { score+=10; reasons.push('Coming up soon — register early!'); }
+        return { ev, score:Math.min(100,score), reasons };
+      }).sort((a,b)=>b.score-a.score).slice(0,5);
+
+      document.getElementById('mm-idle').classList.add('hidden');
+      document.getElementById('mm-results').classList.remove('hidden');
+      document.getElementById('mm-result-count').textContent = `Top ${scored.length} matches`;
+      document.getElementById('mm-cards').innerHTML = scored.map(({ev,score,reasons},i) => `
+        <div class="result-enter bg-white dark:bg-brand-700 rounded-2xl border border-gray-200 dark:border-brand-600 shadow-card p-5" style="animation-delay:${i*0.1}s">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center text-white text-xs font-black" style="background:${catColor(ev.category)}">${ev.title[0]}</div>
+              <div>
+                <h4 class="font-bold text-gray-900 dark:text-white text-sm">${ev.title}</h4>
+                <p class="text-xs text-gray-400">${ev.category} · ${ev.type}</p>
+              </div>
+            </div>
+            <div class="flex-shrink-0 text-center">
+              <span class="text-2xl font-black ${score>=70?'text-accent':score>=40?'text-amber-500':'text-gray-400'}">${score}%</span>
+              <p class="text-[10px] text-gray-400">match</p>
+            </div>
+          </div>
+          <div class="h-2 rounded-full bg-gray-100 dark:bg-brand-600 mb-3 overflow-hidden">
+            <div class="h-full rounded-full match-bar ${score>=70?'bg-accent':score>=40?'bg-amber-400':'bg-gray-400'}" style="width:${score}%"></div>
+          </div>
+          <div class="space-y-1 mb-3">
+            ${reasons.map(r=>`<p class="text-xs text-gray-500 flex gap-1.5"><span class="text-accent font-bold">✓</span>${r}</p>`).join('')}
+          </div>
+          <div class="flex gap-2">
+            <button onclick="prefillRegister(${ev.id})" class="flex-1 py-2 rounded-lg text-xs font-bold text-white" style="background:#2f4a40">Register →</button>
+            <button onclick="openEventModal(${ev.id})" class="px-3 py-2 rounded-lg text-xs font-semibold border border-gray-200 dark:border-brand-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 transition-colors">Details</button>
+          </div>
+        </div>`).join('');
+    }
+
+    /* REGISTRATION */
+    function populateEventDropdown() {
+      const sel = document.getElementById('reg-event');
+      if (!sel) return;
+      EVENTS.forEach(ev => {
+        const opt = document.createElement('option');
+        opt.value = ev.id;
+        opt.textContent = `${ev.title} — ${formatDate(ev.date)}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function prefillRegister(eventId) {
+      document.getElementById('page-register')?.scrollIntoView({ behavior:'smooth', block:'start' });
+      const sel = document.getElementById('reg-event');
+      if (sel) { sel.value = eventId; setTimeout(()=>sel.focus(), 250); }
+    }
+
+    const setErr   = (i,e,m) => { document.getElementById(i)?.classList.add('err');    const el=document.getElementById(e); if(el) el.textContent=m; };
+    const clearErr = (i,e)   => { document.getElementById(i)?.classList.remove('err'); const el=document.getElementById(e); if(el) el.textContent=''; };
+
+    function validateRegistration() {
+      [['reg-name','err-name'],['reg-sid','err-sid'],['reg-dept','err-dept'],['reg-email','err-email'],['reg-phone','err-phone'],['reg-event','err-event']].forEach(([i,e])=>clearErr(i,e));
+      let ok = true;
+      const name = document.getElementById('reg-name').value.trim();
+      if (!name||name.split(/\s+/).length<2||!/^[A-Za-z\s]+$/.test(name)) { setErr('reg-name','err-name','Enter your full name (first and last, letters only).'); ok=false; }
+      if (!/^(23|24)\d{5}$/.test(document.getElementById('reg-sid').value.trim())) { setErr('reg-sid','err-sid','Must be 7 digits starting with 23 or 24.'); ok=false; }
+      if (!document.getElementById('reg-dept').value) { setErr('reg-dept','err-dept','Please select your department.'); ok=false; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('reg-email').value.trim())) { setErr('reg-email','err-email','Enter a valid email address.'); ok=false; }
+      if (!/^[6-9]\d{9}$/.test(document.getElementById('reg-phone').value.trim())) { setErr('reg-phone','err-phone','Valid 10-digit Indian mobile number.'); ok=false; }
+      if (!document.getElementById('reg-event').value) { setErr('reg-event','err-event','Please select an event.'); ok=false; }
+      return ok;
+    }
+
+    function submitRegistration(e) {
+      e.preventDefault();
+      if (!validateRegistration()) return;
+      const name    = document.getElementById('reg-name').value.trim();
+      const sid     = document.getElementById('reg-sid').value.trim();
+      const dept    = document.getElementById('reg-dept').value;
+      const email   = document.getElementById('reg-email').value.trim();
+      const phone   = document.getElementById('reg-phone').value.trim();
+      const eventId = parseInt(document.getElementById('reg-event').value);
+      const ev      = EVENTS.find(e=>e.id===eventId);
+      if (state.registrations.find(r=>r.sid===sid&&r.eventId===eventId)) { setErr('reg-event','err-event','Already registered for this event.'); return; }
+      state.registrations.push({ id:Date.now(), name, sid, dept, email, phone, eventId, eventTitle:ev.title, date:new Date().toISOString() });
+      persist(); renderMyRegs();
+      document.getElementById('success-msg').textContent = `Hi ${name.split(' ')[0]}! You're registered for ${ev.title} on ${formatDate(ev.date)} at ${ev.venue}. Confirmation sent to ${email}.`;
+      document.getElementById('success-modal').showModal();
+      document.getElementById('reg-form').reset();
+    }
+
+    function resetRegForm() {
+      document.getElementById('reg-form').reset();
+      [['reg-name','err-name'],['reg-sid','err-sid'],['reg-dept','err-dept'],['reg-email','err-email'],['reg-phone','err-phone'],['reg-event','err-event']].forEach(([i,e])=>clearErr(i,e));
+    }
+
+    function renderMyRegs() {
+      const el = document.getElementById('my-regs-list');
+      if (!el) return;
+      if (!state.registrations.length) { el.innerHTML='<p class="text-sm text-gray-400">No registrations yet.</p>'; return; }
+      el.innerHTML = state.registrations.slice().reverse().map(r=>`
+        <div class="flex items-start gap-2 py-2 border-b border-gray-100 dark:border-brand-600 last:border-0">
+          <span class="w-2 h-2 rounded-full bg-accent mt-1.5 flex-shrink-0"></span>
+          <div>
+            <p class="text-xs font-semibold text-gray-800 dark:text-gray-200">${r.eventTitle}</p>
+            <p class="text-[11px] text-gray-400">${new Date(r.date).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</p>
+          </div>
+        </div>`).join('');
+    }
+
+    /* TOAST */
+    let _t;
+    function showToast(msg, type='success') {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `fixed top-5 left-1/2 z-[9999] px-5 py-3 rounded-full text-sm font-semibold shadow-lg whitespace-nowrap max-w-[90vw] text-center show ${type==='error'?'bg-red-600 text-white':type==='info'?'bg-gray-800 text-white':'bg-[#2f4a40] text-white'}`;
+      clearTimeout(_t);
+      _t = setTimeout(()=>el.classList.remove('show'), 2600);
+    }
+
+    /* INIT */
+    function init() {
+      applyTheme();
+      renderFeatured();
+      renderFavorites();
+      renderMyRegs();
+      updateFavBadge();
+      populateEventDropdown();
+      applyFilters();
+      startCountdown('2026-08-15', ['cd-days','cd-hours','cd-mins','cd-secs']);
+    }
+
+    if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  </script>
+</body>
+</html>
